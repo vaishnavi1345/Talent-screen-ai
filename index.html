@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TalentScreen AI — HR Interview Screener</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════
+   DESIGN: Corporate noir — dark charcoal,
+   gold accents, editorial typography.
+   Feels like a real SaaS hiring platform.
+   ═══════════════════════════════════════ */
+:root{
+  --bg:#0d0d0f;
+  --s1:#141416;
+  --s2:#1a1a1e;
+  --s3:#222228;
+  --border:#2a2a32;
+  --gold:#f5c842;
+  --gold2:#e8b800;
+  --green:#22c55e;
+  --red:#ef4444;
+  --blue:#3b82f6;
+  --purple:#a855f7;
+  --text:#f0eff4;
+  --muted:#6b6b7a;
+  --sub:#9999aa;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;overflow:hidden}
+
+/* ══ SHELL ══ */
+.shell{display:grid;grid-template-rows:56px 1fr;height:100vh}
+
+/* ══ NAV ══ */
+nav{background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:0;position:relative;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.nav-mark{width:32px;height:32px;background:var(--gold);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#000}
+.nav-brand{font-weight:800;font-size:1.05rem;letter-spacing:-.03em}.nav-brand em{font-style:normal;color:var(--gold)}
+.nav-pill{display:flex;align-items:center;gap:6px;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:5px 12px;font-size:.75rem;font-weight:600;color:var(--gold)}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ══ BODY ══ */
+.body{display:grid;grid-template-columns:260px 1fr;overflow:hidden}
+
+/* ══ SIDEBAR ══ */
+aside{background:var(--s1);border-right:1px solid var(--border);padding:24px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.aside-section{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:14px 10px 6px}
+.aside-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;font-size:.85rem;font-weight:500;color:var(--sub);transition:all .2s;border:1px solid transparent;user-select:none}
+.aside-item:hover{color:var(--text);background:var(--s2)}
+.aside-item.active{color:var(--gold);background:rgba(245,200,66,.08);border-color:rgba(245,200,66,.2)}
+.aside-icon{font-size:1rem;width:18px;text-align:center;flex-shrink:0}
+.aside-badge{margin-left:auto;background:var(--gold);color:#000;border-radius:20px;padding:2px 8px;font-size:.68rem;font-weight:800}
+
+/* ══ MAIN ══ */
+main{overflow-y:auto;background:var(--bg)}
+.page{display:none;padding:28px 32px;animation:rise .3s ease both}
+.page.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ PAGE HEADER ══ */
+.ph{margin-bottom:28px}
+.ph-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.ph h1{font-size:2rem;font-weight:800;letter-spacing:-.05em;line-height:1.15}
+.ph h1 b{color:var(--gold)}
+.ph p{font-size:.88rem;color:var(--muted);margin-top:6px}
+
+/* ══ METRICS ROW ══ */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.met{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s}
+.met:hover{border-color:rgba(245,200,66,.3)}
+.met-label{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.met-val{font-family:'JetBrains Mono',monospace;font-size:1.9rem;font-weight:700;line-height:1;color:var(--text);margin-bottom:3px}
+.met-sub{font-size:.74rem;color:var(--muted)}
+.met-accent{position:absolute;bottom:0;left:0;height:3px;border-radius:0 0 0 14px}
+
+/* ══ ROLE SELECTOR ══ */
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.role-card{background:var(--s1);border:2px solid var(--border);border-radius:16px;padding:22px 18px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.role-card:hover{border-color:rgba(245,200,66,.4);transform:translateY(-3px)}
+.role-card.selected{border-color:var(--gold);background:rgba(245,200,66,.05)}
+.role-card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;opacity:0;transition:opacity .25s}
+.role-card:hover::before,.role-card.selected::before{opacity:1}
+.rc-icon{font-size:2rem;margin-bottom:12px;display:block}
+.rc-name{font-weight:800;font-size:.95rem;margin-bottom:4px}
+.rc-desc{font-size:.75rem;color:var(--muted);line-height:1.5}
+.rc-q{position:absolute;top:14px;right:14px;background:var(--s3);border-radius:20px;padding:3px 8px;font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* Color accents per role */
+.rc-se::before{background:radial-gradient(circle,rgba(59,130,246,.3),transparent 70%)}
+.rc-da::before{background:radial-gradient(circle,rgba(168,85,247,.3),transparent 70%)}
+.rc-mk::before{background:radial-gradient(circle,rgba(245,200,66,.25),transparent 70%)}
+.rc-hr::before{background:radial-gradient(circle,rgba(34,197,94,.3),transparent 70%)}
+.rc-pm::before{background:radial-gradient(circle,rgba(239,68,68,.3),transparent 70%)}
+.rc-sl::before{background:radial-gradient(circle,rgba(249,115,22,.3),transparent 70%)}
+
+/* ══ START BTN ══ */
+.start-btn{display:flex;align-items:center;gap:10px;background:var(--gold);color:#000;border:none;border-radius:12px;padding:14px 28px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:all .2s;letter-spacing:-.01em}
+.start-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(245,200,66,.35)}
+.start-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ══ INTERVIEW ROOM ══ */
+.interview-shell{display:grid;grid-template-columns:1fr 340px;gap:20px;height:calc(100vh - 140px)}
+.interview-main{display:flex;flex-direction:column;gap:16px}
+
+/* Progress bar */
+.prog-bar-wrap{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px 20px}
+.prog-info{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.prog-role{font-weight:700;font-size:.9rem;color:var(--gold)}
+.prog-count{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--muted)}
+.prog-track{height:6px;background:var(--s3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:3px;transition:width .6s ease}
+
+/* Question card */
+.q-card{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:28px;flex:1}
+.q-num-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:5px 14px;font-size:.72rem;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px}
+.q-text{font-size:1.1rem;font-weight:600;line-height:1.65;color:var(--text);margin-bottom:24px}
+.q-tip{display:flex;gap:10px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.18);border-radius:10px;padding:12px 14px;font-size:.8rem;color:#93c5fd;margin-bottom:20px;line-height:1.5}
+.q-tip-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.answer-area{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:16px;color:var(--text);font-family:'Bricolage Grotesque',sans-serif;font-size:.95rem;line-height:1.7;resize:none;outline:none;transition:border-color .2s;min-height:140px}
+.answer-area:focus{border-color:var(--gold)}
+.answer-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.word-count{font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.submit-btn{display:flex;align-items:center;gap:8px;background:var(--gold);color:#000;border:none;border-radius:10px;padding:12px 24px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:all .2s}
+.submit-btn:hover{transform:scale(1.03);box-shadow:0 0 20px rgba(245,200,66,.3)}
+.submit-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Feedback panel */
+.feedback-panel{display:none;background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:12px;animation:rise .3s ease}
+.fb-score-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.fb-score-ring{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;border:2px solid}
+.fb-text{font-size:.82rem;line-height:1.6;color:var(--sub)}
+.keyword-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kchip{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600}
+.kchip-found{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.kchip-miss{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--red)}
+
+/* Right sidebar */
+.interview-sidebar{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.score-ticker{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px}
+.st-title{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.st-total{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:700;color:var(--gold);line-height:1}
+.st-of{font-size:.8rem;color:var(--muted);margin-top:4px}
+.q-scores-list{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.qs-item{display:flex;align-items:center;gap:8px;font-size:.78rem}
+.qs-num{width:22px;height:22px;border-radius:6px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--muted);flex-shrink:0}
+.qs-bar-wrap{flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden}
+.qs-bar{height:100%;border-radius:3px;transition:width .5s ease}
+.qs-val{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--sub);width:24px;text-align:right}
+
+.timer-box{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.timer-val{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700;color:var(--text)}
+.timer-label{font-size:.7rem;color:var(--muted);margin-top:4px}
+.timer-bar-wrap{margin-top:10px;height:4px;background:var(--s3);border-radius:2px}
+.timer-bar{height:100%;background:var(--gold);border-radius:2px;transition:width 1s linear}
+
+/* ══ REPORT CARD ══ */
+.report-wrap{max-width:860px}
+.verdict-banner{border-radius:18px;padding:28px 32px;margin-bottom:28px;display:flex;align-items:center;gap:24px;position:relative;overflow:hidden}
+.vb-icon{font-size:3.5rem;flex-shrink:0}
+.vb-text h2{font-size:1.8rem;font-weight:800;letter-spacing:-.04em;margin-bottom:4px}
+.vb-text p{font-size:.88rem;opacity:.8}
+.vb-score{margin-left:auto;text-align:center;flex-shrink:0}
+.vb-score-num{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:700;line-height:1}
+.vb-score-of{font-size:.8rem;opacity:.7}
+
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.rep-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:20px}
+.rep-card h3{font-size:.8rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.rep-list{display:flex;flex-direction:column;gap:8px}
+.rep-item{display:flex;align-items:flex-start;gap:8px;font-size:.82rem;color:var(--sub);line-height:1.5}
+.rep-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+
+.q-review-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.q-review-table th{text-align:left;padding:10px 14px;font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.q-review-table td{padding:10px 14px;border-bottom:1px solid rgba(42,42,50,.7);vertical-align:top}
+.q-review-table tr:hover td{background:rgba(245,200,66,.02)}
+.score-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700}
+.score-hi{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.score-med{background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.25)}
+.score-lo{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.answer-preview{color:var(--muted);font-style:italic;font-size:.78rem;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.chart-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.chart-card h3{font-size:.8rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.chart-wrap{height:220px}
+.chart-wrap-sm{height:180px}
+
+.restart-btn{display:flex;align-items:center;gap:8px;background:transparent;border:2px solid var(--gold);color:var(--gold);border-radius:12px;padding:12px 24px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;transition:all .2s;margin-top:24px}
+.restart-btn:hover{background:var(--gold);color:#000}
+
+/* ══ HISTORY PAGE ══ */
+.hist-table{width:100%;border-collapse:collapse;font-size:.83rem}
+.hist-table th{text-align:left;padding:11px 14px;font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.hist-table td{padding:11px 14px;border-bottom:1px solid rgba(42,42,50,.7)}
+.hist-table tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
+.status-chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700}
+.status-pass{background:rgba(34,197,94,.12);color:var(--green)}
+.status-review{background:rgba(245,200,66,.12);color:var(--gold)}
+.status-fail{background:rgba(239,68,68,.12);color:var(--red)}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-mark">🎯</div>
+    <div class="nav-brand">Talent<em>Screen</em> AI</div>
+  </div>
+  <div class="nav-pill"><div class="nav-dot"></div>AIML Powered</div>
+</nav>
+
+<div class="body">
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="aside-section">Navigation</div>
+  <div class="aside-item active" onclick="goPage('home',this)" id="nav-home"><span class="aside-icon">🏠</span>Dashboard</div>
+  <div class="aside-item" onclick="goPage('interview',this)" id="nav-interview"><span class="aside-icon">🎤</span>Start Interview</div>
+  <div class="aside-item" onclick="goPage('report',this)" id="nav-report"><span class="aside-icon">📊</span>Last Report</div>
+  <div class="aside-item" onclick="goPage('history',this)" id="nav-history"><span class="aside-icon">📋</span>Interview History<span class="aside-badge" id="histBadge">0</span></div>
+
+  <div class="aside-section">Roles Available</div>
+  <div class="aside-item" style="cursor:default;opacity:.7"><span class="aside-icon">💻</span>Software Engineer</div>
+  <div class="aside-item" style="cursor:default;opacity:.7"><span class="aside-icon">📈</span>Data Analyst</div>
+  <div class="aside-item" style="cursor:default;opacity:.7"><span class="aside-icon">📣</span>Marketing</div>
+  <div class="aside-item" style="cursor:default;opacity:.7"><span class="aside-icon">🤝</span>HR Manager</div>
+  <div class="aside-item" style="cursor:default;opacity:.7"><span class="aside-icon">📌</span>Project Manager</div>
+  <div class="aside-item" style="cursor:default;opacity:.7"><span class="aside-icon">💰</span>Sales Executive</div>
+</aside>
+
+<!-- MAIN -->
+<main>
+
+<!-- ════ HOME ════ -->
+<div class="page active" id="page-home">
+  <div class="ph">
+    <div class="ph-eyebrow">Welcome</div>
+    <h1>AI-Powered <b>HR Screener</b></h1>
+    <p>Select a role, complete 10 AIML-driven questions, and receive an instant evaluation report.</p>
+  </div>
+
+  <div class="metrics">
+    <div class="met">
+      <div class="met-label">Interviews Done</div>
+      <div class="met-val" id="metTotal">0</div>
+      <div class="met-sub">all time</div>
+      <div class="met-accent" style="background:var(--gold);width:60%"></div>
+    </div>
+    <div class="met">
+      <div class="met-label">Avg Score</div>
+      <div class="met-val" id="metAvg">--</div>
+      <div class="met-sub">out of 100</div>
+      <div class="met-accent" style="background:var(--blue);width:40%"></div>
+    </div>
+    <div class="met">
+      <div class="met-label">Top Role</div>
+      <div class="met-val" id="metTop" style="font-size:1rem;padding-top:6px">--</div>
+      <div class="met-sub">most attempted</div>
+      <div class="met-accent" style="background:var(--purple);width:75%"></div>
+    </div>
+    <div class="met">
+      <div class="met-label">Pass Rate</div>
+      <div class="met-val" id="metPass">--%</div>
+      <div class="met-sub">score ≥ 60%</div>
+      <div class="met-accent" style="background:var(--green);width:55%"></div>
+    </div>
+  </div>
+
+  <div class="ph-eyebrow" style="margin-bottom:12px">Choose a Role to Practice</div>
+  <div class="role-grid">
+    <div class="role-card rc-se" onclick="quickStart('Software Engineer')">
+      <span class="rc-icon">💻</span>
+      <div class="rc-name">Software Engineer</div>
+      <div class="rc-desc">OOP, DSA, cloud, testing, system design, REST APIs</div>
+      <div class="rc-q">10 Q</div>
+    </div>
+    <div class="role-card rc-da" onclick="quickStart('Data Analyst')">
+      <span class="rc-icon">📊</span>
+      <div class="rc-name">Data Analyst</div>
+      <div class="rc-desc">SQL, Python, statistics, ML, visualization, A/B testing</div>
+      <div class="rc-q">10 Q</div>
+    </div>
+    <div class="role-card rc-mk" onclick="quickStart('Marketing Executive')">
+      <span class="rc-icon">📣</span>
+      <div class="rc-name">Marketing Executive</div>
+      <div class="rc-desc">ROI, campaigns, SEO, brand, digital channels, analytics</div>
+      <div class="rc-q">10 Q</div>
+    </div>
+    <div class="role-card rc-hr" onclick="quickStart('HR Manager')">
+      <span class="rc-icon">🤝</span>
+      <div class="rc-name">HR Manager</div>
+      <div class="rc-desc">Talent, performance, compliance, D&I, HRIS, retention</div>
+      <div class="rc-q">10 Q</div>
+    </div>
+    <div class="role-card rc-pm" onclick="quickStart('Project Manager')">
+      <span class="rc-icon">📌</span>
+      <div class="rc-name">Project Manager</div>
+      <div class="rc-desc">Agile, Scrum, risk, scope, budget, stakeholders, PMP</div>
+      <div class="rc-q">10 Q</div>
+    </div>
+    <div class="role-card rc-sl" onclick="quickStart('Sales Executive')">
+      <span class="rc-icon">💰</span>
+      <div class="rc-name">Sales Executive</div>
+      <div class="rc-desc">Pipeline, CRM, closing, upselling, quotas, MEDDIC</div>
+      <div class="rc-q">10 Q</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ INTERVIEW ════ -->
+<div class="page" id="page-interview">
+  <div class="ph" style="margin-bottom:20px">
+    <div class="ph-eyebrow">Live Session</div>
+    <h1>Interview <b>Room</b></h1>
+  </div>
+
+  <!-- Role selector (pre-start) -->
+  <div id="role-selector">
+    <div class="ph-eyebrow" style="margin-bottom:12px">Select Role</div>
+    <div class="role-grid" id="roleGrid">
+      <div class="role-card rc-se" onclick="selectRole('Software Engineer',this)"><span class="rc-icon">💻</span><div class="rc-name">Software Engineer</div><div class="rc-q">10 Q</div></div>
+      <div class="role-card rc-da" onclick="selectRole('Data Analyst',this)"><span class="rc-icon">📊</span><div class="rc-name">Data Analyst</div><div class="rc-q">10 Q</div></div>
+      <div class="role-card rc-mk" onclick="selectRole('Marketing Executive',this)"><span class="rc-icon">📣</span><div class="rc-name">Marketing Executive</div><div class="rc-q">10 Q</div></div>
+      <div class="role-card rc-hr" onclick="selectRole('HR Manager',this)"><span class="rc-icon">🤝</span><div class="rc-name">HR Manager</div><div class="rc-q">10 Q</div></div>
+      <div class="role-card rc-pm" onclick="selectRole('Project Manager',this)"><span class="rc-icon">📌</span><div class="rc-name">Project Manager</div><div class="rc-q">10 Q</div></div>
+      <div class="role-card rc-sl" onclick="selectRole('Sales Executive',this)"><span class="rc-icon">💰</span><div class="rc-name">Sales Executive</div><div class="rc-q">10 Q</div></div>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="beginInterview()" disabled>
+      🎤 Begin Interview
+    </button>
+  </div>
+
+  <!-- Active interview -->
+  <div id="interview-active" style="display:none">
+    <div class="interview-shell">
+      <div class="interview-main">
+        <!-- Progress -->
+        <div class="prog-bar-wrap">
+          <div class="prog-info">
+            <span class="prog-role" id="progRole">Software Engineer</span>
+            <span class="prog-count" id="progCount">Question 1 / 10</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="progFill" style="width:10%"></div></div>
+        </div>
+
+        <!-- Question -->
+        <div class="q-card">
+          <div class="q-num-badge">📋 Question <span id="qNum">1</span> of 10</div>
+          <div class="q-text" id="qText">Loading question...</div>
+          <div class="q-tip" id="qTip" style="display:none">
+            <span class="q-tip-icon">💡</span>
+            <span id="qTipText"></span>
+          </div>
+          <textarea class="answer-area" id="answerArea"
+            placeholder="Type your answer here... (aim for at least 60 words for full marks)"
+            oninput="updateWordCount(this)"></textarea>
+          <div class="answer-footer">
+            <span class="word-count" id="wordCount">0 words</span>
+            <button class="submit-btn" id="submitBtn" onclick="submitAnswer()">
+              Submit Answer →
+            </button>
+          </div>
+          <div class="feedback-panel" id="feedbackPanel">
+            <div class="fb-score-row">
+              <div class="fb-score-ring" id="fbRing">0/10</div>
+              <div>
+                <div style="font-weight:700;font-size:.9rem" id="fbHeadline">Score</div>
+                <div style="font-size:.75rem;color:var(--muted)" id="fbSub">feedback</div>
+              </div>
+            </div>
+            <div class="fb-text" id="fbText"></div>
+            <div class="keyword-chips" id="fbChips"></div>
+            <div style="margin-top:14px;display:flex;justify-content:flex-end">
+              <button class="submit-btn" id="nextBtn" onclick="nextQuestion()" style="background:var(--s3);color:var(--gold);border:1px solid var(--gold)">
+                Next Question →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="interview-sidebar">
+        <div class="timer-box">
+          <div class="timer-val" id="timerVal">02:00</div>
+          <div class="timer-label">Time per question</div>
+          <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar" style="width:100%"></div></div>
+        </div>
+        <div class="score-ticker">
+          <div class="st-title">Running Score</div>
+          <div class="st-total" id="runningScore">0</div>
+          <div class="st-of" id="runningOf">/ 100 pts total</div>
+          <div class="q-scores-list" id="qScoresList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ REPORT ════ -->
+<div class="page" id="page-report">
+  <div class="ph">
+    <div class="ph-eyebrow">Evaluation Complete</div>
+    <h1>Interview <b>Report Card</b></h1>
+  </div>
+  <div class="report-wrap" id="reportContent">
+    <div style="color:var(--muted);font-size:.9rem;padding:40px;text-align:center">
+      Complete an interview first to see your report here.
+    </div>
+  </div>
+</div>
+
+<!-- ════ HISTORY ════ -->
+<div class="page" id="page-history">
+  <div class="ph">
+    <div class="ph-eyebrow">Past Sessions</div>
+    <h1>Interview <b>History</b></h1>
+    <p>All your past interview sessions and scores.</p>
+  </div>
+  <div class="chart-card" style="margin-bottom:20px">
+    <h3>📈 Score Trend</h3>
+    <div class="chart-wrap-sm"><canvas id="trendChart"></canvas></div>
+  </div>
+  <table class="hist-table">
+    <thead><tr><th>#</th><th>Role</th><th>Score</th><th>Percentage</th><th>Verdict</th><th>Date</th></tr></thead>
+    <tbody id="histBody">
+      <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No interviews yet. Start one!</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</main>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════
+// AIML KNOWLEDGE BASE (full offline — no server needed)
+// ══════════════════════════════════════════════════════════════════════════
+const AIML_QUESTIONS = {
+  "Software Engineer": [
+    "Tell me about yourself and your programming background. What languages and frameworks are you most proficient in?",
+    "Explain the concept of Object-Oriented Programming and the four pillars: Encapsulation, Inheritance, Polymorphism, and Abstraction. Give a real-world example.",
+    "What is the difference between REST and GraphQL APIs? When would you choose one over the other?",
+    "Describe a challenging bug you encountered in production. How did you debug it and what did you learn?",
+    "What is your experience with version control (Git)? Explain branching strategies like GitFlow.",
+    "How do you ensure code quality? Describe your experience with testing — unit tests, integration tests, TDD.",
+    "Explain the difference between SQL and NoSQL databases. When would you use each?",
+    "What is your experience with cloud platforms (AWS/Azure/GCP)? Describe a deployment you've done.",
+    "How do you handle performance optimization in your applications? Name specific techniques you've used.",
+    "Where do you see yourself in 5 years? What are your career goals in software engineering?"
+  ],
+  "Data Analyst": [
+    "Tell me about yourself. What is your background in data analysis and what tools do you use daily?",
+    "Explain the difference between supervised and unsupervised machine learning. Give real-world examples of each.",
+    "How do you handle missing data in a dataset? Describe at least 3 strategies you would use.",
+    "Explain a complex analysis project you completed. What was the business problem, your approach, and impact?",
+    "What is the difference between mean, median, and mode? When is each appropriate to use?",
+    "Describe your experience with SQL. Write a query to find the top 5 customers by revenue — explain your approach.",
+    "What data visualization tools have you used? How do you decide which chart type to use for different data?",
+    "Explain A/B testing. How would you design and analyze an A/B test for a new product feature?",
+    "What is the difference between correlation and causation? Give an example where they differ.",
+    "How do you present complex data insights to non-technical stakeholders? Describe your communication approach."
+  ],
+  "Marketing Executive": [
+    "Tell me about your marketing background. What campaigns are you most proud of and what results did you achieve?",
+    "Explain the difference between inbound and outbound marketing. Which do you prefer and why?",
+    "How do you measure the ROI of a marketing campaign? What KPIs do you track and why?",
+    "Describe your experience with digital marketing channels — SEO, SEM, Social Media, Email, Content Marketing.",
+    "How do you create a buyer persona? Walk me through the process step by step.",
+    "Tell me about a campaign that failed. What went wrong and what did you learn from it?",
+    "How do you stay current with marketing trends and algorithm changes on social media platforms?",
+    "Describe your experience with marketing automation tools like HubSpot, Mailchimp, or Salesforce.",
+    "How would you handle a PR crisis on social media? Walk me through your response strategy.",
+    "What is your strategy for building a brand from scratch with a limited budget?"
+  ],
+  "HR Manager": [
+    "Tell me about yourself and your HR experience. What is your philosophy on talent management?",
+    "Describe your experience with the full recruitment lifecycle — from job posting to onboarding.",
+    "How do you handle a conflict between two employees? Walk me through your conflict resolution process.",
+    "What is your approach to performance management? How do you handle underperforming employees?",
+    "How do you ensure diversity and inclusion in the workplace? Give specific initiatives you have led.",
+    "Describe your experience with HRIS systems. Which platforms have you used and what processes did you automate?",
+    "How do you calculate and reduce employee attrition? What retention strategies have worked for you?",
+    "How do you stay updated with labor laws and compliance? Describe a compliance challenge you navigated.",
+    "What is your approach to designing an effective onboarding program for new employees?",
+    "How do you build a strong employer brand to attract top talent in a competitive market?"
+  ],
+  "Project Manager": [
+    "Tell me about yourself. What is your project management experience and what methodologies do you follow?",
+    "Explain the difference between Agile, Scrum, Kanban, and Waterfall methodologies. When do you use each?",
+    "Describe the largest project you have managed. What was the scope, team size, budget, and outcome?",
+    "How do you manage scope creep? Give a specific example where you had to push back on stakeholders.",
+    "How do you handle a project that is behind schedule or over budget? Walk me through your recovery plan.",
+    "What project management tools do you use? Describe how you use Jira, Asana, MS Project, or similar tools.",
+    "How do you identify, assess, and mitigate project risks? Describe your risk management process.",
+    "How do you manage and motivate a cross-functional team with different priorities and reporting lines?",
+    "Describe how you communicate project status to executive stakeholders. What does your status report include?",
+    "What certifications do you hold (PMP, PRINCE2, CSM)? How have they helped in your career?"
+  ],
+  "Sales Executive": [
+    "Tell me about yourself. What is your sales background and what industries have you sold into?",
+    "Describe your sales process from prospecting to closing. What methodology do you follow (SPIN, Challenger, MEDDIC)?",
+    "What is your experience with CRM tools like Salesforce or HubSpot? How do you use data to manage your pipeline?",
+    "Tell me about your biggest deal. What was the deal size, how long was the cycle, and how did you close it?",
+    "How do you handle a prospect who says 'Your price is too high'? Describe your response strategy.",
+    "How do you consistently meet or exceed your sales quota? Describe your daily and weekly discipline.",
+    "Describe a deal you lost. What went wrong and what would you do differently?",
+    "How do you approach upselling and cross-selling to existing customers? Give a specific example.",
+    "How do you build and maintain long-term client relationships? What is your account management strategy?",
+    "Where do you want to be in 3 years — still in individual contributor sales or moving to sales management? Why?"
+  ]
+};
+
+const SCORE_RUBRICS = {
+  "Software Engineer": [
+    {kw:["python","java","javascript","react","node","experience","backend","frontend","framework"],tip:"Mention specific languages, frameworks, and years of experience."},
+    {kw:["encapsulation","inheritance","polymorphism","abstraction","class","object","overriding","interface"],tip:"Name all 4 OOP pillars with a concrete real-world example."},
+    {kw:["rest","graphql","endpoint","query","schema","over-fetching","stateless","flexibility"],tip:"Explain REST vs GraphQL trade-offs and use cases."},
+    {kw:["debug","log","reproduce","stack trace","root cause","fix","rollback","monitor","production"],tip:"Show a structured debugging approach with root cause analysis."},
+    {kw:["git","branch","merge","pull request","gitflow","feature","rebase","commit","conflict"],tip:"Explain GitFlow or trunk-based development."},
+    {kw:["unit test","integration test","tdd","coverage","mock","ci/cd","code review","quality"],tip:"Mention TDD, testing frameworks, and CI/CD integration."},
+    {kw:["sql","nosql","mongodb","postgresql","acid","schema","relational","scalability","document"],tip:"Explain SQL vs NoSQL with ACID compliance vs scalability trade-offs."},
+    {kw:["aws","azure","gcp","docker","kubernetes","deploy","lambda","s3","terraform","microservice"],tip:"Name specific cloud services with a real deployment example."},
+    {kw:["cache","redis","index","query optimization","async","cdn","profiling","pagination","bottleneck"],tip:"Mention caching, indexing, profiling, and async techniques."},
+    {kw:["leadership","architect","senior","team","learn","grow","technology","goal","open source"],tip:"Show clear career trajectory in software engineering."},
+  ],
+  "Data Analyst": [
+    {kw:["python","sql","excel","tableau","power bi","pandas","analysis","dashboard","statistics","reporting"],tip:"List specific tools, languages, and domain experience."},
+    {kw:["supervised","unsupervised","classification","regression","clustering","label","training","prediction"],tip:"Define both with clear examples like spam vs customer segmentation."},
+    {kw:["imputation","mean","median","drop","forward fill","interpolation","knn","missing","analyze"],tip:"Name 3+ strategies: removal, imputation, KNN imputation."},
+    {kw:["problem","dataset","clean","transform","insight","result","impact","stakeholder","business"],tip:"Use STAR method with measurable impact."},
+    {kw:["mean","median","mode","outlier","skewed","distribution","central tendency","robust"],tip:"Explain when median beats mean (skewed data)."},
+    {kw:["select","join","group by","having","subquery","window function","aggregate","rank","partition"],tip:"Demonstrate SQL with GROUP BY, HAVING, and subqueries."},
+    {kw:["bar","line","scatter","histogram","tableau","power bi","audience","purpose","heatmap"],tip:"Match chart types to data types with decision rationale."},
+    {kw:["hypothesis","control","variant","p-value","significance","sample size","conversion","statistical"],tip:"Explain p-value, statistical significance, and sample sizing."},
+    {kw:["correlation","causation","confounding","spurious","variable","example","association","experiment"],tip:"Give a clear spurious correlation example."},
+    {kw:["simple","story","visual","executive","summary","recommend","dashboard","avoid jargon","action"],tip:"Emphasize data storytelling and actionable recommendations."},
+  ],
+  "Marketing Executive": [
+    {kw:["campaign","brand","roi","result","audience","strategy","growth","digital","market","achieved"],tip:"Lead with metrics and results from your best campaigns."},
+    {kw:["inbound","outbound","content","seo","organic","cold","paid","pull","push","attract"],tip:"Define both clearly and justify preference with examples."},
+    {kw:["roi","cpa","ctr","conversion","revenue","kpi","roas","funnel","lead","attribution"],tip:"Name specific KPIs: CAC, LTV, ROAS, CTR, conversion rate."},
+    {kw:["seo","sem","google","facebook","instagram","email","content","paid","organic","social media"],tip:"Show breadth across channels and depth in 1-2 specialties."},
+    {kw:["persona","demographics","psychographics","pain point","goal","behavior","research","segment"],tip:"Walk through research → demographics → goals → pain points."},
+    {kw:["failure","lesson","wrong","mistake","improve","data","analyze","pivot","adjust","outcome"],tip:"Show learning agility — what specifically changed after failure?"},
+    {kw:["blog","newsletter","linkedin","google","algorithm","test","community","trend","experiment"],tip:"Show specific publications, communities, or testing habits."},
+    {kw:["hubspot","mailchimp","salesforce","automation","workflow","crm","lead","nurture","sequence"],tip:"Name tools and describe a specific automation workflow."},
+    {kw:["crisis","respond","acknowledge","transparent","monitor","statement","empathy","fast","control"],tip:"Show a 5-step PR crisis playbook."},
+    {kw:["organic","content","community","referral","partnership","seo","budget","prioritize","channel"],tip:"Focus on high-ROI channels with limited budget."},
+  ],
+  "HR Manager": [
+    {kw:["talent","people","culture","strategy","policy","compliance","employee","engagement","experience"],tip:"Link people strategy to business outcomes."},
+    {kw:["job description","source","screen","interview","offer","onboard","pipeline","candidate","background"],tip:"Walk through each step of the recruitment funnel."},
+    {kw:["listen","mediate","neutral","investigate","policy","document","resolve","fair","both sides"],tip:"Show structured conflict resolution: gather, mediate, document."},
+    {kw:["pip","performance improvement","goal","feedback","kpi","coaching","document","termination","support"],tip:"Describe PIPs, coaching approach, escalation to termination."},
+    {kw:["diversity","inclusion","equity","bias","training","panel","metrics","belong","program"],tip:"Cite D&I initiatives with measurable results."},
+    {kw:["workday","sap","oracle","bamboo","hris","payroll","automate","report","self-service"],tip:"Name HRIS platforms and processes you automated."},
+    {kw:["attrition","retention","exit interview","engagement","survey","culture","compensation","recognize"],tip:"Connect exit interviews → root causes → retention programs."},
+    {kw:["labor law","compliance","policy","update","training","legal","audit","handbook","regulation"],tip:"Show proactive compliance monitoring."},
+    {kw:["day one","buddy","training","checklist","culture","mentor","90 day","feedback","integration"],tip:"Describe structured onboarding with 90-day plan."},
+    {kw:["employer brand","glassdoor","linkedin","employee","testimonial","culture","value","candidate"],tip:"Include employee advocacy and EVP (Employer Value Proposition)."},
+  ],
+  "Project Manager": [
+    {kw:["agile","waterfall","scrum","pmp","team","deadline","budget","scope","deliver","stakeholder"],tip:"Mention methodologies, certifications, and project types."},
+    {kw:["agile","scrum","kanban","waterfall","sprint","backlog","ceremony","adaptive","predictive"],tip:"Define all 4 methodologies clearly with use cases."},
+    {kw:["scope","budget","timeline","team","stakeholder","risk","milestone","deliver","outcome"],tip:"Use specific numbers: team size, budget, duration, result."},
+    {kw:["scope creep","change request","baseline","document","approve","impact","negotiate","boundary"],tip:"Describe change control and how you say no with data."},
+    {kw:["crashing","fast tracking","resource","reprioritize","escalate","recovery","communicate","plan"],tip:"Show recovery tactics: crashing, fast-tracking, re-baselining."},
+    {kw:["jira","asana","trello","ms project","gantt","sprint","burndown","dashboard","board"],tip:"Describe specific features: Gantt charts, burndown reports."},
+    {kw:["risk register","probability","impact","mitigation","contingency","monitor","identify","matrix"],tip:"Walk through a risk register with probability × impact."},
+    {kw:["motivate","align","communicate","trust","accountability","cross-functional","influence","feedback"],tip:"Describe influence without authority — the key PM skill."},
+    {kw:["status report","rag","red amber green","executive","summary","milestone","risk","weekly"],tip:"Describe a RAG status dashboard with milestone tracking."},
+    {kw:["pmp","prince2","csm","certified","benefit","value","credential","knowledge"],tip:"Mention certifications and their practical impact."},
+  ],
+  "Sales Executive": [
+    {kw:["quota","target","revenue","deal","b2b","enterprise","territory","achieve","exceed","number"],tip:"Lead with numbers: quota attainment %, deal sizes, industries."},
+    {kw:["prospect","qualify","demo","proposal","negotiate","close","spin","challenger","meddic","pipeline"],tip:"Name your methodology and walk through each stage."},
+    {kw:["salesforce","hubspot","crm","pipeline","forecast","activity","opportunity","stage","report"],tip:"Show data-driven selling: pipeline hygiene, forecasting accuracy."},
+    {kw:["deal","size","enterprise","close","strategy","champion","stakeholder","negotiation","win"],tip:"Use STAR with specific deal value, cycle length, closing."},
+    {kw:["value","roi","cost","expensive","justify","benefit","problem","total cost","investment","outcome"],tip:"Reframe price as ROI and total value delivered."},
+    {kw:["discipline","prospecting","calls","outreach","cadence","daily","weekly","review","prioritize"],tip:"Describe specific daily routine: prospecting time, call blocks."},
+    {kw:["lost","competitor","lesson","price","different","learn","reflect","improve","wrong"],tip:"Show self-awareness and post-mortem mentality."},
+    {kw:["upsell","cross-sell","expand","renewal","account","existing","trust","recommend","value"],tip:"Tie upselling to solving additional customer pain points."},
+    {kw:["relationship","trust","check-in","qbr","business review","proactive","advocate","referral"],tip:"Describe QBRs and proactive relationship management."},
+    {kw:["management","leadership","mentor","team","individual","goal","transition","develop","coach"],tip:"Show ambition with a concrete career plan."},
+  ]
+};
+
+// ══════════════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════════════
+let state = {
+  selectedRole: null,
+  currentQ: 0,
+  totalQ: 10,
+  answers: [],
+  scores: [],
+  totalScore: 0,
+  timerInterval: null,
+  timerSeconds: 120,
+};
+
+let history = JSON.parse(localStorage.getItem('ts_history') || '[]');
+let trendChartInst = null;
+
+// ══════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════════════════
+function goPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.aside-item[id^="nav-"]').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'home') updateHomeMetrics();
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// ROLE SELECTION
+// ══════════════════════════════════════════════════════════════════════════
+function selectRole(role, el) {
+  state.selectedRole = role;
+  document.querySelectorAll('#roleGrid .role-card').forEach(c => c.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  document.getElementById('startBtn').disabled = false;
+}
+
+function quickStart(role) {
+  goPage('interview', document.getElementById('nav-interview'));
+  setTimeout(() => {
+    const cards = document.querySelectorAll('#roleGrid .role-card');
+    cards.forEach(c => {
+      if (c.querySelector('.rc-name')?.textContent === role) {
+        selectRole(role, c);
+      }
+    });
+  }, 50);
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// INTERVIEW FLOW
+// ══════════════════════════════════════════════════════════════════════════
+function beginInterview() {
+  if (!state.selectedRole) return;
+  state.currentQ = 0;
+  state.answers = [];
+  state.scores = [];
+  state.totalScore = 0;
+
+  document.getElementById('role-selector').style.display = 'none';
+  document.getElementById('interview-active').style.display = 'block';
+  document.getElementById('progRole').textContent = state.selectedRole;
+  document.getElementById('qScoresList').innerHTML = '';
+
+  showQuestion(0);
+}
+
+function showQuestion(idx) {
+  const q = AIML_QUESTIONS[state.selectedRole][idx];
+  const qNum = idx + 1;
+
+  document.getElementById('qNum').textContent = qNum;
+  document.getElementById('qText').textContent = q;
+  document.getElementById('progCount').textContent = `Question ${qNum} / ${state.totalQ}`;
+  document.getElementById('progFill').style.width = `${(qNum / state.totalQ) * 100}%`;
+  document.getElementById('answerArea').value = '';
+  document.getElementById('wordCount').textContent = '0 words';
+  document.getElementById('feedbackPanel').style.display = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('submitBtn').style.display = 'flex';
+
+  // Show tip on hover concept — show after 5s
+  const tip = SCORE_RUBRICS[state.selectedRole][idx].tip;
+  const tipEl = document.getElementById('qTip');
+  const tipTxtEl = document.getElementById('qTipText');
+  tipEl.style.display = 'flex';
+  tipTxtEl.textContent = `Scoring tip: ${tip}`;
+
+  resetTimer();
+}
+
+function submitAnswer() {
+  const answer = document.getElementById('answerArea').value.trim();
+  if (answer.length < 5) {
+    document.getElementById('answerArea').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('answerArea').style.borderColor = '', 1500);
+    return;
+  }
+
+  clearInterval(state.timerInterval);
+  document.getElementById('submitBtn').disabled = true;
+
+  const idx = state.currentQ;
+  const rubric = SCORE_RUBRICS[state.selectedRole][idx];
+  const scored = scoreAnswer(answer, rubric);
+
+  state.answers.push({ q: AIML_QUESTIONS[state.selectedRole][idx], answer, ...scored });
+  state.scores.push(scored.score);
+  state.totalScore += scored.score;
+
+  // Update running score
+  document.getElementById('runningScore').textContent = state.totalScore;
+  document.getElementById('runningOf').textContent = `/ ${(idx + 1) * 10} pts so far`;
+
+  // Add score row
+  addScoreRow(idx + 1, scored.score);
+
+  // Show feedback
+  showFeedback(scored);
+}
+
+function scoreAnswer(answer, rubric) {
+  const lower = answer.toLowerCase();
+  const found = rubric.kw.filter(k => lower.includes(k));
+  const missed = rubric.kw.filter(k => !lower.includes(k));
+  const coverage = found.length / rubric.kw.length;
+  const base = Math.round(coverage * 8);
+  const words = answer.split(/\s+/).filter(Boolean).length;
+  const bonus = words >= 80 ? 2 : words >= 40 ? 1 : 0;
+  const score = Math.min(base + bonus, 10);
+
+  let headline, sub;
+  if (score >= 9) { headline = '🌟 Excellent'; sub = 'Outstanding answer!'; }
+  else if (score >= 7) { headline = '✅ Good'; sub = 'Solid response.'; }
+  else if (score >= 5) { headline = '⚠️ Average'; sub = 'Missing key concepts.'; }
+  else if (score >= 3) { headline = '❌ Below Avg'; sub = 'Needs more depth.'; }
+  else { headline = '🔴 Weak'; sub = 'Very limited response.'; }
+
+  let fb = '';
+  if (words < 30) fb += 'Too brief — expand with examples. ';
+  if (found.length) fb += `✓ Key terms: ${found.slice(0,5).join(', ')}. `;
+  if (missed.length) fb += `💡 Could add: ${missed.slice(0,4).join(', ')}.`;
+
+  return { score, headline, sub, feedback: fb, found, missed };
+}
+
+function showFeedback(scored) {
+  const panel = document.getElementById('feedbackPanel');
+  panel.style.display = 'block';
+
+  const ring = document.getElementById('fbRing');
+  ring.textContent = `${scored.score}/10`;
+  const col = scored.score >= 8 ? 'var(--green)' : scored.score >= 5 ? 'var(--gold)' : 'var(--red)';
+  ring.style.borderColor = col;
+  ring.style.color = col;
+
+  document.getElementById('fbHeadline').textContent = scored.headline;
+  document.getElementById('fbSub').textContent = scored.sub;
+  document.getElementById('fbText').textContent = scored.feedback;
+
+  const chips = document.getElementById('fbChips');
+  chips.innerHTML = '';
+  scored.found.slice(0,6).forEach(k => {
+    const c = document.createElement('span');
+    c.className = 'kchip kchip-found'; c.textContent = '✓ ' + k;
+    chips.appendChild(c);
+  });
+  scored.missed.slice(0,4).forEach(k => {
+    const c = document.createElement('span');
+    c.className = 'kchip kchip-miss'; c.textContent = '✗ ' + k;
+    chips.appendChild(c);
+  });
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = state.currentQ >= state.totalQ - 1 ? '🏁 View Report' : 'Next Question →';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= state.totalQ) {
+    finishInterview();
+    return;
+  }
+  showQuestion(state.currentQ);
+}
+
+function addScoreRow(qNum, score) {
+  const list = document.getElementById('qScoresList');
+  const col = score >= 8 ? 'var(--green)' : score >= 5 ? 'var(--gold)' : 'var(--red)';
+  const pct = (score / 10) * 100;
+  list.innerHTML += `
+    <div class="qs-item">
+      <div class="qs-num">Q${qNum}</div>
+      <div class="qs-bar-wrap"><div class="qs-bar" style="width:${pct}%;background:${col}"></div></div>
+      <div class="qs-val">${score}</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════════════════════════════════
+function resetTimer() {
+  clearInterval(state.timerInterval);
+  state.timerSeconds = 120;
+  updateTimerUI();
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    updateTimerUI();
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      // Auto-submit on timeout
+      const ans = document.getElementById('answerArea').value.trim();
+      if (!ans) document.getElementById('answerArea').value = "[No answer provided]";
+      submitAnswer();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const m = Math.floor(state.timerSeconds / 60);
+  const s = state.timerSeconds % 60;
+  document.getElementById('timerVal').textContent =
+    `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const pct = (state.timerSeconds / 120) * 100;
+  const bar = document.getElementById('timerBar');
+  bar.style.width = pct + '%';
+  bar.style.background = pct > 50 ? 'var(--gold)' : pct > 20 ? 'var(--amber, orange)' : 'var(--red)';
+  document.getElementById('timerVal').style.color =
+    pct > 30 ? 'var(--text)' : 'var(--red)';
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// WORD COUNT
+// ══════════════════════════════════════════════════════════════════════════
+function updateWordCount(el) {
+  const words = el.value.split(/\s+/).filter(Boolean).length;
+  const wc = document.getElementById('wordCount');
+  wc.textContent = `${words} words`;
+  wc.style.color = words >= 60 ? 'var(--green)' : words >= 30 ? 'var(--gold)' : 'var(--muted)';
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// FINISH & REPORT
+// ══════════════════════════════════════════════════════════════════════════
+function finishInterview() {
+  clearInterval(state.timerInterval);
+  const pct = Math.round((state.totalScore / (state.totalQ * 10)) * 100);
+
+  let verdict, verdictColor, vIcon;
+  if (pct >= 80) { verdict = 'STRONGLY RECOMMENDED'; verdictColor = '#22c55e'; vIcon = '🌟'; }
+  else if (pct >= 60) { verdict = 'RECOMMENDED'; verdictColor = '#f5c842'; vIcon = '✅'; }
+  else if (pct >= 40) { verdict = 'NEEDS REVIEW'; verdictColor = '#f97316'; vIcon = '⚠️'; }
+  else { verdict = 'NOT RECOMMENDED'; verdictColor = '#ef4444'; vIcon = '❌'; }
+
+  // Save to history
+  const record = {
+    role: state.selectedRole,
+    score: state.totalScore,
+    max: state.totalQ * 10,
+    pct,
+    verdict,
+    date: new Date().toLocaleDateString('en-IN'),
+    answers: [...state.answers]
+  };
+  history.unshift(record);
+  localStorage.setItem('ts_history', JSON.stringify(history));
+  updateHomeMetrics();
+  document.getElementById('histBadge').textContent = history.length;
+
+  // Build report
+  const strengths = state.answers.filter(a => a.score >= 8);
+  const improvements = state.answers.filter(a => a.score <= 4);
+
+  const scoreColors = state.scores.map(s =>
+    s >= 8 ? 'rgba(34,197,94,.7)' : s >= 5 ? 'rgba(245,200,66,.7)' : 'rgba(239,68,68,.7)');
+
+  let reviewRows = state.answers.map((a, i) => {
+    const cls = a.score >= 8 ? 'score-hi' : a.score >= 5 ? 'score-med' : 'score-lo';
+    const preview = a.answer.substring(0, 80) + (a.answer.length > 80 ? '...' : '');
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="max-width:260px;color:var(--sub);font-size:.8rem">${a.q.substring(0,70)}...</td>
+      <td class="answer-preview">${preview}</td>
+      <td><span class="score-pill ${cls}">${a.score}/10</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('reportContent').innerHTML = `
+    <div class="verdict-banner" style="background:linear-gradient(135deg,${verdictColor}18,${verdictColor}08);border:2px solid ${verdictColor}40">
+      <div class="vb-icon">${vIcon}</div>
+      <div class="vb-text">
+        <h2 style="color:${verdictColor}">${verdict}</h2>
+        <p style="color:var(--sub)">Role: ${state.selectedRole} · ${new Date().toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'})}</p>
+      </div>
+      <div class="vb-score">
+        <div class="vb-score-num" style="color:${verdictColor}">${pct}%</div>
+        <div class="vb-score-of">${state.totalScore} / ${state.totalQ * 10} pts</div>
+      </div>
+    </div>
+
+    <div class="report-grid">
+      <div class="rep-card">
+        <h3>💪 Strengths (Q scored 8+)</h3>
+        <div class="rep-list">
+          ${strengths.length ? strengths.map(a => `
+            <div class="rep-item">
+              <div class="rep-dot" style="background:var(--green)"></div>
+              Q${state.answers.indexOf(a)+1}: ${a.q.substring(0,55)}...
+            </div>`).join('') : '<div style="color:var(--muted);font-size:.82rem">No question scored 8+ this time. Keep practicing!</div>'}
+        </div>
+      </div>
+      <div class="rep-card">
+        <h3>📈 Areas to Improve (Q scored ≤4)</h3>
+        <div class="rep-list">
+          ${improvements.length ? improvements.map(a => `
+            <div class="rep-item">
+              <div class="rep-dot" style="background:var(--red)"></div>
+              Q${state.answers.indexOf(a)+1}: ${a.q.substring(0,55)}...
+            </div>`).join('') : '<div style="color:var(--green);font-size:.82rem">✅ No major weak areas — well done!</div>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3>📊 Question-by-Question Score Breakdown</h3>
+      <div class="chart-wrap"><canvas id="reportBarChart"></canvas></div>
+    </div>
+
+    <div class="rep-card" style="margin-bottom:16px">
+      <h3>📋 Full Answer Review</h3>
+      <table class="q-review-table">
+        <thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Score</th></tr></thead>
+        <tbody>${reviewRows}</tbody>
+      </table>
+    </div>
+
+    <button class="restart-btn" onclick="restartInterview()">🔄 Start New Interview</button>
+  `;
+
+  // Render bar chart
+  setTimeout(() => {
+    new Chart(document.getElementById('reportBarChart'), {
+      type: 'bar',
+      data: {
+        labels: state.scores.map((_,i) => `Q${i+1}`),
+        datasets: [{
+          label: 'Score',
+          data: state.scores,
+          backgroundColor: scoreColors,
+          borderRadius: 6,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 10, grid: { color: 'rgba(42,42,50,.7)' }, ticks: { color: '#6b6b7a', font: { size: 11 } } },
+          x: { grid: { display: false }, ticks: { color: '#6b6b7a', font: { size: 11 } } }
+        }
+      }
+    });
+  }, 100);
+
+  // Show report page
+  goPage('report', document.getElementById('nav-report'));
+
+  // Reset interview page
+  document.getElementById('role-selector').style.display = 'block';
+  document.getElementById('interview-active').style.display = 'none';
+  document.getElementById('startBtn').disabled = true;
+  document.querySelectorAll('#roleGrid .role-card').forEach(c => c.classList.remove('selected'));
+  state.selectedRole = null;
+}
+
+function restartInterview() {
+  goPage('interview', document.getElementById('nav-interview'));
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════════════════════════════════
+function renderHistory() {
+  const tbody = document.getElementById('histBody');
+  if (!history.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No interviews yet. Start one!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = history.map((h, i) => {
+    const cls = h.pct >= 80 ? 'status-pass' : h.pct >= 40 ? 'status-review' : 'status-fail';
+    return `<tr>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--muted)">${i+1}</td>
+      <td style="font-weight:600">${h.role}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--gold)">${h.score}/${h.max}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${h.pct}%</td>
+      <td><span class="status-chip ${cls}">${h.verdict}</span></td>
+      <td style="color:var(--muted)">${h.date}</td>
+    </tr>`;
+  }).join('');
+
+  // Trend chart
+  if (trendChartInst) trendChartInst.destroy();
+  const ctx = document.getElementById('trendChart');
+  if (ctx && history.length >= 2) {
+    const recent = history.slice(0, 10).reverse();
+    trendChartInst = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: recent.map((h,i) => `#${i+1} ${h.role.split(' ')[0]}`),
+        datasets: [{
+          data: recent.map(h => h.pct),
+          borderColor: 'var(--gold)', backgroundColor: 'rgba(245,200,66,.08)',
+          fill: true, tension: .4, pointBackgroundColor: 'var(--gold)', pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: 'rgba(42,42,50,.8)' }, ticks: { color: '#6b6b7a', font: { size: 10 } } },
+          x: { grid: { display: false }, ticks: { color: '#6b6b7a', font: { size: 10 } } }
+        }
+      }
+    });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// HOME METRICS
+// ══════════════════════════════════════════════════════════════════════════
+function updateHomeMetrics() {
+  document.getElementById('metTotal').textContent = history.length;
+  document.getElementById('histBadge').textContent = history.length;
+  if (history.length) {
+    const avg = Math.round(history.reduce((s,h) => s + h.pct, 0) / history.length);
+    document.getElementById('metAvg').textContent = avg;
+    const roles = history.map(h => h.role);
+    const topRole = roles.sort((a,b) =>
+      roles.filter(v=>v===b).length - roles.filter(v=>v===a).length)[0];
+    document.getElementById('metTop').textContent = topRole.split(' ')[0];
+    const passes = history.filter(h => h.pct >= 60).length;
+    document.getElementById('metPass').textContent = Math.round((passes/history.length)*100) + '%';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════════════
+updateHomeMetrics();
+document.getElementById('histBadge').textContent = history.length;
+</script>
+</body>
+</html>

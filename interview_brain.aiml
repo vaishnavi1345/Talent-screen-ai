@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<aiml version="1.0.1">
+
+<!-- ═══════════════════════════════════════════════════════
+     HR INTERVIEW SCREENER — AIML BRAIN
+     Roles: Software Engineer, Data Analyst, Marketing,
+            HR Manager, Project Manager, Sales Executive
+     ═══════════════════════════════════════════════════════ -->
+
+<!-- ── WELCOME ── -->
+<category>
+<pattern>START</pattern>
+<template>WELCOME::Welcome to the AI Interview Screener. Please select your target role to begin.
+Available roles: SOFTWARE ENGINEER | DATA ANALYST | MARKETING | HR MANAGER | PROJECT MANAGER | SALES EXECUTIVE
+Type the role name to start your interview.</template>
+</category>
+
+<!-- ════════════════════════════════════
+     ROLE: SOFTWARE ENGINEER
+     ════════════════════════════════════ -->
+<category>
+<pattern>SOFTWARE ENGINEER</pattern>
+<template>ROLE::Software Engineer
+Q1::Tell me about yourself and your programming background. What languages and frameworks are you most proficient in?</template>
+</category>
+
+<category>
+<pattern>SE Q2</pattern>
+<template>Q2::Explain the concept of Object-Oriented Programming and the four pillars: Encapsulation, Inheritance, Polymorphism, and Abstraction. Give a real-world example.</template>
+</category>
+
+<category>
+<pattern>SE Q3</pattern>
+<template>Q3::What is the difference between REST and GraphQL APIs? When would you choose one over the other?</template>
+</category>
+
+<category>
+<pattern>SE Q4</pattern>
+<template>Q4::Describe a challenging bug you encountered in production. How did you debug it and what did you learn?</template>
+</category>
+
+<category>
+<pattern>SE Q5</pattern>
+<template>Q5::What is your experience with version control (Git)? Explain branching strategies like GitFlow.</template>
+</category>
+
+<category>
+<pattern>SE Q6</pattern>
+<template>Q6::How do you ensure code quality? Describe your experience with testing — unit tests, integration tests, TDD.</template>
+</category>
+
+<category>
+<pattern>SE Q7</pattern>
+<template>Q7::Explain the difference between SQL and NoSQL databases. When would you use each?</template>
+</category>
+
+<category>
+<pattern>SE Q8</pattern>
+<template>Q8::What is your experience with cloud platforms (AWS/Azure/GCP)? Describe a deployment you've done.</template>
+</category>
+
+<category>
+<pattern>SE Q9</pattern>
+<template>Q9::How do you handle performance optimization in your applications? Name specific techniques you've used.</template>
+</category>
+
+<category>
+<pattern>SE Q10</pattern>
+<template>Q10::Where do you see yourself in 5 years? What are your career goals in software engineering?</template>
+</category>
+
+<!-- ════════════════════════════════════
+     ROLE: DATA ANALYST
+     ════════════════════════════════════ -->
+<category>
+<pattern>DATA ANALYST</pattern>
+<template>ROLE::Data Analyst
+Q1::Tell me about yourself. What is your background in data analysis and what tools do you use daily?</template>
+</category>
+
+<category>
+<pattern>DA Q2</pattern>
+<template>Q2::Explain the difference between supervised and unsupervised machine learning. Give real-world examples of each.</template>
+</category>
+
+<category>
+<pattern>DA Q3</pattern>
+<template>Q3::How do you handle missing data in a dataset? Describe at least 3 strategies you would use.</template>
+</category>
+
+<category>
+<pattern>DA Q4</pattern>
+<template>Q4::Explain a complex analysis project you completed. What was the business problem, your approach, and impact?</template>
+</category>
+
+<category>
+<pattern>DA Q5</pattern>
+<template>Q5::What is the difference between mean, median, and mode? When is each appropriate to use?</template>
+</category>
+
+<category>
+<pattern>DA Q6</pattern>
+<template>Q6::Describe your experience with SQL. Write a query to find the top 5 customers by revenue with a subquery.</template>
+</category>
+
+<category>
+<pattern>DA Q7</pattern>
+<template>Q7::What data visualization tools have you used? How do you decide which chart type to use for different data?</template>
+</category>
+
+<category>
+<pattern>DA Q8</pattern>
+<template>Q8::Explain A/B testing. How would you design and analyze an A/B test for a new product feature?</template>
+</category>
+
+<category>
+<pattern>DA Q9</pattern>
+<template>Q9::What is the difference between correlation and causation? Give an example where they differ.</template>
+</category>
+
+<category>
+<pattern>DA Q10</pattern>
+<template>Q10::How do you present complex data insights to non-technical stakeholders? Describe your communication approach.</template>
+</category>
+
+<!-- ════════════════════════════════════
+     ROLE: MARKETING
+     ════════════════════════════════════ -->
+<category>
+<pattern>MARKETING</pattern>
+<template>ROLE::Marketing Executive
+Q1::Tell me about your marketing background. What campaigns are you most proud of and what results did you achieve?</template>
+</category>
+
+<category>
+<pattern>MK Q2</pattern>
+<template>Q2::Explain the difference between inbound and outbound marketing. Which do you prefer and why?</template>
+</category>
+
+<category>
+<pattern>MK Q3</pattern>
+<template>Q3::How do you measure the ROI of a marketing campaign? What KPIs do you track and why?</template>
+</category>
+
+<category>
+<pattern>MK Q4</pattern>
+<template>Q4::Describe your experience with digital marketing channels — SEO, SEM, Social Media, Email, Content Marketing.</template>
+</category>
+
+<category>
+<pattern>MK Q5</pattern>
+<template>Q5::How do you create a buyer persona? Walk me through the process step by step.</template>
+</category>
+
+<category>
+<pattern>MK Q6</pattern>
+<template>Q6::Tell me about a campaign that failed. What went wrong and what did you learn from it?</template>
+</category>
+
+<category>
+<pattern>MK Q7</pattern>
+<template>Q7::How do you stay current with marketing trends and algorithm changes on social media platforms?</template>
+</category>
+
+<category>
+<pattern>MK Q8</pattern>
+<template>Q8::Describe your experience with marketing automation tools like HubSpot, Mailchimp, or Salesforce.</template>
+</category>
+
+<category>
+<pattern>MK Q9</pattern>
+<template>Q9::How would you handle a PR crisis on social media? Walk me through your response strategy.</template>
+</category>
+
+<category>
+<pattern>MK Q10</pattern>
+<template>Q10::What is your strategy for building a brand from scratch with a limited budget?</template>
+</category>
+
+<!-- ════════════════════════════════════
+     ROLE: HR MANAGER
+     ════════════════════════════════════ -->
+<category>
+<pattern>HR MANAGER</pattern>
+<template>ROLE::HR Manager
+Q1::Tell me about yourself and your HR experience. What is your philosophy on talent management?</template>
+</category>
+
+<category>
+<pattern>HR Q2</pattern>
+<template>Q2::Describe your experience with the full recruitment lifecycle — from job posting to onboarding.</template>
+</category>
+
+<category>
+<pattern>HR Q3</pattern>
+<template>Q3::How do you handle a conflict between two employees? Walk me through your conflict resolution process.</template>
+</category>
+
+<category>
+<pattern>HR Q4</pattern>
+<template>Q4::What is your approach to performance management? How do you handle underperforming employees?</template>
+</category>
+
+<category>
+<pattern>HR Q5</pattern>
+<template>Q5::How do you ensure diversity and inclusion in the workplace? Give specific initiatives you have led.</template>
+</category>
+
+<category>
+<pattern>HR Q6</pattern>
+<template>Q6::Describe your experience with HRIS systems. Which platforms have you used and what processes did you automate?</template>
+</category>
+
+<category>
+<pattern>HR Q7</pattern>
+<template>Q7::How do you calculate and reduce employee attrition? What retention strategies have worked for you?</template>
+</category>
+
+<category>
+<pattern>HR Q8</pattern>
+<template>Q8::How do you stay updated with labor laws and compliance? Describe a compliance challenge you navigated.</template>
+</category>
+
+<category>
+<pattern>HR Q9</pattern>
+<template>Q9::What is your approach to designing an effective onboarding program for new employees?</template>
+</category>
+
+<category>
+<pattern>HR Q10</pattern>
+<template>Q10::How do you build a strong employer brand to attract top talent in a competitive market?</template>
+</category>
+
+<!-- ════════════════════════════════════
+     ROLE: PROJECT MANAGER
+     ════════════════════════════════════ -->
+<category>
+<pattern>PROJECT MANAGER</pattern>
+<template>ROLE::Project Manager
+Q1::Tell me about yourself. What is your project management experience and what methodologies do you follow?</template>
+</category>
+
+<category>
+<pattern>PM Q2</pattern>
+<template>Q2::Explain the difference between Agile, Scrum, Kanban, and Waterfall methodologies. When do you use each?</template>
+</category>
+
+<category>
+<pattern>PM Q3</pattern>
+<template>Q3::Describe the largest project you have managed. What was the scope, team size, budget, and outcome?</template>
+</category>
+
+<category>
+<pattern>PM Q4</pattern>
+<template>Q4::How do you manage scope creep? Give a specific example where you had to push back on stakeholders.</template>
+</category>
+
+<category>
+<pattern>PM Q5</pattern>
+<template>Q5::How do you handle a project that is behind schedule or over budget? Walk me through your recovery plan.</template>
+</category>
+
+<category>
+<pattern>PM Q6</pattern>
+<template>Q6::What project management tools do you use? Describe how you use Jira, Asana, MS Project, or similar tools.</template>
+</category>
+
+<category>
+<pattern>PM Q7</pattern>
+<template>Q7::How do you identify, assess, and mitigate project risks? Describe your risk management process.</template>
+</category>
+
+<category>
+<pattern>PM Q8</pattern>
+<template>Q8::How do you manage and motivate a cross-functional team with different priorities and reporting lines?</template>
+</category>
+
+<category>
+<pattern>PM Q9</pattern>
+<template>Q9::Describe how you communicate project status to executive stakeholders. What does your status report include?</template>
+</category>
+
+<category>
+<pattern>PM Q10</pattern>
+<template>Q10::What certifications do you hold (PMP, PRINCE2, CSM)? How have they helped in your career?</template>
+</category>
+
+<!-- ════════════════════════════════════
+     ROLE: SALES EXECUTIVE
+     ════════════════════════════════════ -->
+<category>
+<pattern>SALES EXECUTIVE</pattern>
+<template>ROLE::Sales Executive
+Q1::Tell me about yourself. What is your sales background and what industries have you sold into?</template>
+</category>
+
+<category>
+<pattern>SL Q2</pattern>
+<template>Q2::Describe your sales process from prospecting to closing. What methodology do you follow (SPIN, Challenger, MEDDIC)?</template>
+</category>
+
+<category>
+<pattern>SL Q3</pattern>
+<template>Q3::What is your experience with CRM tools like Salesforce or HubSpot? How do you use data to manage your pipeline?</template>
+</category>
+
+<category>
+<pattern>SL Q4</pattern>
+<template>Q4::Tell me about your biggest deal. What was the deal size, how long was the cycle, and how did you close it?</template>
+</category>
+
+<category>
+<pattern>SL Q5</pattern>
+<template>Q5::How do you handle a prospect who says "Your price is too high"? Role-play your response.</template>
+</category>
+
+<category>
+<pattern>SL Q6</pattern>
+<template>Q6::How do you consistently meet or exceed your sales quota? Describe your daily/weekly discipline.</template>
+</category>
+
+<category>
+<pattern>SL Q7</pattern>
+<template>Q7::Describe a deal you lost. What went wrong and what would you do differently?</template>
+</category>
+
+<category>
+<pattern>SL Q8</pattern>
+<template>Q8::How do you approach upselling and cross-selling to existing customers? Give a specific example.</template>
+</category>
+
+<category>
+<pattern>SL Q9</pattern>
+<template>Q9::How do you build and maintain long-term client relationships? What is your account management strategy?</template>
+</category>
+
+<category>
+<pattern>SL Q10</pattern>
+<template>Q10::Where do you want to be in 3 years — still in individual contributor sales or moving to sales management? Why?</template>
+</category>
+
+<!-- ── FALLBACK ── -->
+<category>
+<pattern>*</pattern>
+<template>UNKNOWN::I didn't recognize that command. Please type a role name to begin: SOFTWARE ENGINEER | DATA ANALYST | MARKETING | HR MANAGER | PROJECT MANAGER | SALES EXECUTIVE</template>
+</category>
+
+</aiml>
